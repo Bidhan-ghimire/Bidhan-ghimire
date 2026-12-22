@@ -2,56 +2,67 @@
   "semantic-segmentation-for-autonomous-driving": {
     "title": "Autonomous driving",
     "id": 1144737383,
-    "created": "2026-01-29"
+    "created": "2026-01-29",
+    "comment_id": 7968586874
   },
   "soil-spectroscopy-fusion-thesis": {
     "title": "Soil spectroscopy",
     "id": 1145228983,
-    "created": "2026-01-29"
+    "created": "2026-01-29",
+    "comment_id": 7968587262
   },
   "strawberry-runner-repro": {
     "title": "Strawberry SAM labels",
     "id": 1146048474,
-    "created": "2026-01-30"
+    "created": "2026-01-30",
+    "comment_id": 7968587710
   },
   "berry-volume-replication": {
     "title": "Grape cluster volume",
     "id": 1243246911,
-    "created": "2026-05-19"
+    "created": "2026-05-19",
+    "comment_id": 7968585691
   },
   "BrAPI-breeding-data-assistant": {
     "title": "BreedAPI Assistant",
     "id": 1398474953,
-    "created": "2026-09-30"
+    "created": "2026-09-30",
+    "comment_id": 7968582296
   },
   "plant-images-to-breeding-records": {
     "title": "Plant breeding records",
     "id": 1398703576,
-    "created": "2026-09-30"
+    "created": "2026-09-30",
+    "comment_id": 7968585362
   },
   "chicgrasp_isaacsim": {
     "title": "ChicGrasp simulation",
     "id": 1437359032,
-    "created": "2026-10-28"
+    "created": "2026-10-28",
+    "comment_id": 7968584593
   },
   "Strawberry-Runner-Segmentation-Using-YOLO-Model-and-Segment-Anything-Model-SAM": {
     "title": "Strawberry YOLO + SAM",
     "id": 1490566339,
-    "created": "2026-12-09"
+    "created": "2026-12-09",
+    "comment_id": 7968588214
   },
   "hybrid-self-supervised-pretraining": {
     "title": "Cotton boll detection",
     "id": 1495812182,
-    "created": "2026-12-14"
+    "created": "2026-12-14",
+    "comment_id": 7968586223
   },
   "poultry-video-ssl": {
     "title": "Poultry video SSL",
     "id": 1501053851,
-    "created": "2026-12-17"
+    "created": "2026-12-17",
+    "comment_id": 7968586519
   },
   "chickenact-video-benchmark": {
     "title": "ChickenAct benchmark",
     "id": 1507553949,
-    "created": "2026-12-22"
+    "created": "2026-12-22",
+    "comment_id": 7968584990
   }
 }

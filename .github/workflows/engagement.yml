@@ -7,6 +7,7 @@ name: Research project traffic
 
 permissions:
   contents: write
+  issues: read
 
 concurrency:
   group: research-traffic
@@ -23,7 +24,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for file in metrics.py render.py projects.json; do
+          for file in metrics.py render.py projects.json reuse.py; do
             gh api -H 'Accept: application/vnd.github.raw+json' \
               "repos/$GITHUB_REPOSITORY/contents/.github/engagement/$file?ref=$GITHUB_SHA" > "$file"
           done
@@ -35,6 +36,18 @@ jobs:
           git -C publish update-ref refs/heads/engagement FETCH_HEAD
           git -C publish show HEAD:history.json > previous.json
 
+      - name: Count public project reactions with the profile token
+        id: reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! python3 -B reuse.py > reports.json; then
+            echo "::warning::Reactions unavailable. Keeping the last complete counts."
+            git -C publish show HEAD:reported-use.json > reports.json
+            echo "delayed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Read public project traffic and render the dashboard
         id: traffic
         env:
@@ -45,7 +58,7 @@ jobs:
             echo "::error::Add TRAFFIC_TOKEN to the profile repository. Select the tracked projects and grant Administration read access."
             exit 1
           fi
-          python3 -B metrics.py --refresh --previous previous.json --out publish
+          python3 -B metrics.py --refresh --previous previous.json --reports reports.json --out publish
 
       - name: Publish the data branch with the profile repository token
         working-directory: publish
@@ -63,8 +76,8 @@ jobs:
           git commit -m "Refresh public research project traffic"
           git -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/engagement
 
-      - name: Flag any delayed projects after saving successful reports
-        if: steps.traffic.outputs.failures != '0' && steps.traffic.outcome == 'success'
+      - name: Flag delayed projects or reactions after saving successful reports
+        if: steps.traffic.outputs.failures != '0' || steps.reports.outputs.delayed == 'true'
         run: |
-          echo "::error::At least one project could not be refreshed. Check the warnings and TRAFFIC_TOKEN repository selection."
+          echo "::error::Some counts are delayed. Check the traffic warnings or the project comment IDs and issue permissions."
           exit 1

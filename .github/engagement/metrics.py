@@ -20,6 +20,19 @@ def count(value):
     return value
 
 
+def read_usage(path, projects):
+    """Accept aggregate counts only. Never copy a raw API response into the data branch."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    counts = {name: count(report["projects"][name]) for name in projects}
+    if set(report["projects"]) != set(projects):
+        raise ValueError("Research use and traffic cover different projects")
+    distinct = count(report["distinct"])
+    if not max(counts.values()) <= distinct <= sum(counts.values()):
+        raise ValueError("Inconsistent number of distinct participants")
+    return {"date_utc": date.fromisoformat(report["date_utc"]).isoformat(),
+            "distinct": distinct, "projects": counts}
+
+
 def api(endpoint):
     # Run only on the profile default branch. No project code is checked out.
     proc = subprocess.run(["gh", "api", endpoint], capture_output=True,
@@ -113,6 +126,7 @@ def main():
     parser.add_argument("--previous", type=Path, default=HERE / "baseline.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--refresh", action="store_true", help="Uses gh and GH_TOKEN")
+    parser.add_argument("--reports", type=Path, help="Aggregate counts from reuse.py")
     parser.add_argument("--as-of", type=date.fromisoformat, help="Offline preview date in UTC")
     args = parser.parse_args()
     today = datetime.now(timezone.utc).date()
@@ -120,6 +134,9 @@ def main():
         parser.error("Live refresh requires GH_TOKEN and the current UTC date")
     projects = json.loads((HERE / "projects.json").read_text(encoding="utf-8"))
     check_config(projects)
+    if args.refresh and not args.reports:
+        parser.error("Live refresh requires the profile reaction counts in --reports")
+    usage = read_usage(args.reports, projects) if args.reports else None
     previous = saved_projects(json.loads(args.previous.read_text(encoding="utf-8")),
                               args.as_of or today)
     if args.refresh:
@@ -128,7 +145,7 @@ def main():
         data, failed = {n: previous[n] for n in projects if n in previous}, []
     if not args.refresh and not args.as_of:
         today = max(date.fromisoformat(d) for p in data.values() for d in p["days"]) + DAY
-    publish(args.out, projects, data, today, OWNER, failed)
+    publish(args.out, projects, data, today, OWNER, failed, usage=usage)
     if args.refresh and os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             print(f"failures={len(failed)}", file=out)
