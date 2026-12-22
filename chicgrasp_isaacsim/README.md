@@ -2,11 +2,15 @@
 
 [All projects](../README.md) · [Download daily counts](daily.csv)
 
+[![I used this research](used.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584593)
+
+Add a public 👍 reaction to the linked project comment if you used this research. The badge counts distinct accounts and updates daily.
+
 From Dec 8, 2026 through Dec 21, 2026 UTC, GitHub recorded **8 clones** and **2 views**.
 
 GitHub’s 14-day report ending 2026-12-21 UTC shows **8 unique cloners** and **2 unique visitors**.
 
-**0 stars** · **0 forks**
+**1 stars** · **0 forks**
 
 ## Recent activity
 
