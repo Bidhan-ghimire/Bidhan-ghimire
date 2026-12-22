@@ -1,0 +1,70 @@
+name: Research project traffic
+
+"on":
+  schedule:
+    - cron: "37 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-traffic
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'Bidhan-ghimire/Bidhan-ghimire' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read the pinned scripts and the last published history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for file in metrics.py render.py projects.json; do
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/.github/engagement/$file?ref=$GITHUB_SHA" > "$file"
+          done
+          # Fetch only the data branch. Do not clone any tracked project.
+          git init -q -b engagement publish
+          git -C publish remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C publish -c 'credential.helper=!gh auth git-credential' \
+            fetch --no-tags --depth=1 origin refs/heads/engagement
+          git -C publish update-ref refs/heads/engagement FETCH_HEAD
+          git -C publish show HEAD:history.json > previous.json
+
+      - name: Read public project traffic and render the dashboard
+        id: traffic
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Add TRAFFIC_TOKEN to the profile repository. Select the tracked projects and grant Administration read access."
+            exit 1
+          fi
+          python3 -B metrics.py --refresh --previous previous.json --out publish
+
+      - name: Publish the data branch with the profile repository token
+        working-directory: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Dashboard is current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public research project traffic"
+          git -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/engagement
+
+      - name: Flag any delayed projects after saving successful reports
+        if: steps.traffic.outputs.failures != '0' && steps.traffic.outcome == 'success'
+        run: |
+          echo "::error::At least one project could not be refreshed. Check the warnings and TRAFFIC_TOKEN repository selection."
+          exit 1
