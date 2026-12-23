@@ -2,27 +2,27 @@
 
 [![I used this research](used.svg)](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1)
 
-**Reported use as of 2026-12-22 UTC** · Each account counts once across all projects and once for each project it used. Select a number in the **Reported use** column and add a public 👍 to that project’s comment. Remove it anytime.
+**Reported use as of 2026-12-23 UTC** · Each account counts once across all projects and once for each project it used. Select a number in the **Reported use** column and add a public 👍 to that project’s comment. Remove it anytime.
 
 ![Daily GitHub clones and repository views](overview.svg)
 
 ## Project traffic
 
-**Dec 8–21, 2026 UTC** · Select a project for its daily counts and CSV.
+**Dec 9–22, 2026 UTC** · Select a project for its daily counts and CSV.
 
 | Project | Reported use | Clones | Views | Unique cloners | Unique visitors | Stars | Forks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Poultry video SSL](poultry-video-ssl/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586519) | 90 | 1 | 54 | 1 | 0 | 0 |
-| [Strawberry YOLO + SAM](Strawberry-Runner-Segmentation-Using-YOLO-Model-and-Segment-Anything-Model-SAM/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968588214) | 38 | 8 | 28 | 3 | 1 | 0 |
-| [Cotton boll detection](hybrid-self-supervised-pretraining/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586223) | 33 | 4 | 24 | 1 | 1 | 0 |
-| [Strawberry SAM labels](strawberry-runner-repro/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968587710) | 31 | 14 | 22 | 2 | 1 | 0 |
-| [BreedAPI Assistant](BrAPI-breeding-data-assistant/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968582296) | 10 | 0 | 9 | 0 | 1 | 0 |
-| [Autonomous driving](semantic-segmentation-for-autonomous-driving/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586874) | 9 | 0 | 8 | 0 | 0 | 0 |
-| [ChicGrasp simulation](chicgrasp_isaacsim/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584593) | 8 | 2 | 8 | 2 | 1 | 0 |
-| [Soil spectroscopy](soil-spectroscopy-fusion-thesis/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968587262) | 7 | 0 | 6 | 0 | 1 | 0 |
-| [Grape cluster volume](berry-volume-replication/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968585691) | 4 | 4 | 4 | 1 | 1 | 0 |
-| [Plant breeding records](plant-images-to-breeding-records/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968585362) | 4 | 0 | 4 | 0 | 0 | 0 |
-| [ChickenAct benchmark](chickenact-video-benchmark/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584990) | — | — | 0 | 0 | 1 | 0 |
+| [BreedAPI Assistant](BrAPI-breeding-data-assistant/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968582296) | 149 | 30 | 58 | 1 | 1 | 0 |
+| [ChickenAct benchmark](chickenact-video-benchmark/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584990) | 104 | 19 | 53 | 1 | 1 | 0 |
+| [Poultry video SSL](poultry-video-ssl/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586519) | 103 | 3 | 59 | 1 | 0 | 0 |
+| [Grape cluster volume](berry-volume-replication/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968585691) | 60 | 6 | 18 | 1 | 1 | 0 |
+| [Strawberry YOLO + SAM](Strawberry-Runner-Segmentation-Using-YOLO-Model-and-Segment-Anything-Model-SAM/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968588214) | 56 | 13 | 40 | 3 | 1 | 0 |
+| [Cotton boll detection](hybrid-self-supervised-pretraining/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586223) | 50 | 8 | 35 | 1 | 1 | 0 |
+| [Autonomous driving](semantic-segmentation-for-autonomous-driving/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968586874) | 41 | 1 | 25 | 1 | 0 | 0 |
+| [Strawberry SAM labels](strawberry-runner-repro/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968587710) | 38 | 12 | 28 | 2 | 1 | 0 |
+| [Soil spectroscopy](soil-spectroscopy-fusion-thesis/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968587262) | 36 | 3 | 19 | 1 | 1 | 0 |
+| [ChicGrasp simulation](chicgrasp_isaacsim/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968584593) | 29 | 4 | 20 | 2 | 1 | 0 |
+| [Plant breeding records](plant-images-to-breeding-records/README.md) | [0](https://github.com/Bidhan-ghimire/Bidhan-ghimire/issues/1#issuecomment-7968585362) | 27 | 1 | 19 | 1 | 0 | 0 |
 
 ## How to read the counts
 
