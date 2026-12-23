@@ -50,7 +50,8 @@ def summarize(name, info, item, window, failed):
     start = date.fromisoformat(min(days, default=info["created"]))
     created = date.fromisoformat(info["created"])
     missing = (window[-1] - start).days + 1 > len(days)
-    cells, totals = [], [0, 0]
+    # Dates fall out of the heatmap, but remain in the project totals.
+    cells = []
     for day in window:
         pair = days.get(day.isoformat())
         if day < created:
@@ -59,12 +60,9 @@ def summarize(name, info, item, window, failed):
             cells.append("missing")
         else:
             cells.append(pair[0])
-            totals[0] += pair[0]
-            totals[1] += pair[1]
     return dict(name=name, title=info["title"], start=start, item=item, cells=cells,
                 total=[sum(row[i] for row in days.values()) for i in (0, 1)],
-                recent=totals, incomplete="missing" in cells, gaps=missing,
-                new=created > window[-1], stale=name in failed)
+                gaps=missing, new=created > window[-1], stale=name in failed)
 
 
 def amount(value, partial=False):
@@ -95,11 +93,15 @@ def cell_color(value):
 
 
 def calendar(rows, window):
-    width, h = 760, 153 + len(rows) * 29
-    total = [sum(r["recent"][i] for r in rows) for i in range(2)]
-    partial = any(r["incomplete"] for r in rows)
+    width, h = 760, 181 + len(rows) * 29
+    total = [sum(r["total"][i] for r in rows) for i in range(2)]
+    partial = any(r["gaps"] for r in rows)
+    first = min((r["start"] for r in rows if r["item"].get("days")), default=None)
+    since = f"Since {short(first)}" if first else "Waiting for the first full day"
+    through = f"Through {short(window[-1])} UTC"
     span = period(window[0], window[-1])
-    summary = f"{amount(total[0], partial)} clones and {amount(total[1], partial)} views · {span} UTC"
+    summary = (f"{amount(total[0], partial)} clones and {amount(total[1], partial)} views "
+               f"· {since} · {through} · Daily clones for the last 14 days ({span})")
     buf = [f'<rect x=".5" y=".5" width="759" height="{h-1}" rx="13" fill="#fbfdfc" stroke="#d3e2df"/>',
            '<g font-family="Segoe UI,DejaVu Sans,Arial,sans-serif">']
 
@@ -118,21 +120,25 @@ def calendar(rows, window):
                '<path d="M21 33V22Q20 11 34 10Q34 24 21 22M21 27Q20 15 8 16Q9 28 21 27" '
                'stroke="#087766" fill="#087766" stroke-width="2" stroke-linejoin="round"/>'
                '<path d="M21 22L29 15M21 27L13 21" stroke="#d8f2e7" stroke-width="1.4"/></g>')
-    for x, metric, value in [(77, "CLONES", total[0]), (223, "VIEWS", total[1])]:
+    for x, metric, value in [(77, "TOTAL CLONES", total[0]), (229, "TOTAL VIEWS", total[1])]:
         label = amount(value, partial)
-        text(x, 32, label, 25 if len(label) < 9 else 18, TEAL if x == 77 else INK, 700)
-        text(x, 51, metric, 11, MUTED, 600)
-    text(738, 31, span, 17, INK, 600, "end")
-    text(738, 51, "14 complete days · UTC", 12, MUTED, 400, "end")
+        text(x, 32, label, 26 if len(label) < 9 else 18, TEAL if x == 77 else INK, 700)
+        text(x, 52, metric, 12, MUTED, 600)
+    text(738, 31, since, 18, INK, 600, "end")
+    text(738, 52, through, 13, MUTED, 400, "end")
     line(69)
-    text(22, 92, "PROJECT", 11, MUTED, 600)
+    buf.append(f'<rect x="588" y="79" width="162" height="{h-137}" rx="8" fill="#eaf5f1"/>')
+    text(22, 95, "Project", 15, INK, 600)
+    text(22, 116, "Ranked by total clones", 12, MUTED)
+    text(407, 95, "Daily clones · last 14 days", 14, INK, 600, "middle")
+    text(669, 95, "Running totals", 14, TEAL, 600, "middle")
     xs = [239 + i * 24 + (6 if i >= 7 else 0) for i in range(14)]
     for x, d in zip(xs, window):
-        text(x + 9.5, 92, d.day, 12, MUTED, 500, "middle")
-    for x, title in [(658, "CLONES"), (737, "VIEWS")]:
-        text(x, 92, title, 11, MUTED, 600, "end")
+        text(x + 9.5, 116, d.day, 12, MUTED, 500, "middle")
+    for x, title in [(658, "Clones"), (737, "Views")]:
+        text(x, 116, title, 13, MUTED, 600, "end")
     for i, row in enumerate(rows):
-        y = 114 + 29 * i
+        y = 140 + 29 * i
         text(22, y + 5, row["title"], 14 if len(row["title"]) <= 22 else 13, INK, 500)
         for x, c in zip(xs, row["cells"]):
             if c == "early":
@@ -141,19 +147,20 @@ def calendar(rows, window):
                 text(x + 9.5, y + 5, "?", 14, "#945215", 600, "middle")
             else:
                 tile(x, y - 9.5, cell_color(c))
-        if row["new"]:
-            text(737, y + 5, "New project", 13, MUTED, 500, "end")
+        if not row["item"].get("days"):
+            text(737, y + 5, "New project" if row["new"] else "Pending", 13, MUTED, 500, "end")
         else:
-            for x, n in zip([658, 737], row["recent"]):
-                text(x, y + 5, amount(n, row["incomplete"]), 15, TEAL if x == 658 else INK, 600, "end")
+            for x, n in zip([658, 737], row["total"]):
+                label = amount(n, row["gaps"])
+                size = min(16, 96 // len(label))  # Fit large counts in each 79px column.
+                text(x, y + 5, label, size, TEAL if x == 658 else INK, 600, "end")
     line(h - 45)
     text(22, h - 18, "Clones per day", 12, MUTED, 600)
     for i, label in enumerate(["0", "1", "2–4", "5–9", "10+"]):
         x = 134 + i * 66
         tile(x, h - 32, SCALE[i])
         text(x + 24, h - 18, label, 12, MUTED)
-    note = "–  Before creation" + ("      ?  Missing data" if partial else "")
-    text(738, h - 18, note, 12, MUTED, 400, "end")
+    text(738, h - 18, f"Heatmap · {span} UTC", 12, MUTED, 400, "end")
     buf.append("</g>")
     return svg(width, h, summary, "\n".join(buf))
 
@@ -208,7 +215,7 @@ def publish(out, projects, data, today, owner, failed, usage=None):
     window = [today - i * DAY for i in range(14, 0, -1)]
     rows = [summarize(name, info, data.get(name, {}), window, failed)
             for name, info in projects.items()]
-    rows.sort(key=lambda r: (r["new"], -r["recent"][0], -r["recent"][1], r["title"]))
+    rows.sort(key=lambda r: (r["new"], -r["total"][0], -r["total"][1], r["title"]))
     save(out / "overview.svg", calendar(rows, window))
     save(out / "history.json", json.dumps({"format": 1, "projects": data}, sort_keys=True,
                                           separators=(",", ":")) + "\n")
@@ -222,34 +229,48 @@ def publish(out, projects, data, today, owner, failed, usage=None):
                   f"**Reported use as of {as_of} UTC** · Each account counts once across all projects "
                   "and once for each project it used. Select a number in the **Reported use** column "
                   "and add a public 👍 to that project’s comment. Remove it anytime.", ""]
-    lines += ["![Daily GitHub clones and repository views](overview.svg)", "",
-              "## Project traffic", "", f"**{period(window[0], window[-1])} UTC** · Select a project for its daily counts and CSV.", ""]
-    columns = ["Project", "Clones", "Views", "Unique cloners", "Unique visitors", "Stars", "Forks"]
+    lines += ["![Total clones and views by project, with daily clones for the last 14 days](overview.svg)", "",
+              "## Project traffic", "",
+              f"Totals include every saved day through **{short(window[-1])} UTC**. "
+              "Select a project for its daily counts and CSV.", ""]
+    columns = ["Project", "Tracked since", "Total clones", "Total views", "Stars", "Forks"]
     if usage is not None:
-        columns.insert(1, "Reported use")
-    lines += ["| " + " | ".join(columns) + " |", "| --- |" + " ---: |" * (len(columns) - 1)]
+        columns.insert(4, "Reported use")
+    lines += ["| " + " | ".join(columns) + " |", "| --- | --- |" + " ---: |" * (len(columns) - 2)]
     for row in rows:
         name, item = row["name"], row["item"]
-        values = ["—" if row["new"] else amount(n, row["incomplete"]) for n in row["recent"]]
+        if item.get("days"):
+            values = [short(row["start"])] + [amount(n, row["gaps"]) for n in row["total"]]
+        else:
+            values = ["—"] * 3
         if usage is not None:
             row["response_url"] = f"{issue}#issuecomment-{projects[name]['comment_id']}"
             n = usage["projects"][name]
             save(out / name / "used.svg", use_badge(n, as_of))
-            values.insert(0, f'[{n:,}]({row["response_url"]})')
+            values.append(f'[{n:,}]({row["response_url"]})')
         project_files(out / name, row, window, owner)
-        values += [str(item.get(k, "—")) for k in ("cloners", "visitors", "stars", "forks")]
+        values += [str(item.get(k, "—")) for k in ("stars", "forks")]
         suffix = " (delayed)" if row["stale"] else ""
         lines.append(f"| [{row['title']}]({name}/README.md){suffix} | " + " | ".join(values) + " |")
-    lines += ["", "## How to read the counts", ""]
+    lines += ["", "<details>", "<summary>Unique cloners and visitors over 14 days</summary>", "",
+              "GitHub reports distinct cloners and visitors for each project over a rolling 14-day period. "
+              "Someone who returns in another period can appear in both counts, so adding them would double-count people.", "",
+              "| Project | Period ending (UTC) | Unique cloners | Unique visitors |",
+              "| --- | --- | ---: | ---: |"]
+    for row in rows:
+        item = row["item"]
+        counts = [str(item.get(k, "—")) for k in ("reported", "cloners", "visitors")]
+        lines.append(f"| {row['title']} | " + " | ".join(counts) + " |")
+    lines += ["", "</details>", "", "## How to read the counts", "",
+              f"- The heatmap shows daily clones for {period(window[0], window[-1])} UTC. "
+              "A dash marks days before a project was created. A question mark indicates missing data.",
+              "- The totals keep earlier days as the heatmap moves forward. A ≥ sign marks a lower bound when tracking has a gap.",
+              "- Clones include repeat activity and can include automation. Views include pages throughout the repository."]
     if usage is not None:
         lines += ["- Reported use counts current 👍 reactions, regardless of the traffic window. "
                   "The daily count excludes the repository owner and identifiable bots. "
                   "It reflects voluntary reports and cannot verify research outcomes or identities."]
-    lines += [
-              "- Each square shows a day of full clones. Automation and repeat clones can contribute. Views include pages throughout the repository.",
-              "- The calendar shows completed UTC days. Each project’s running badges start with its first tracked day. A ≥ sign indicates missing data.",
-              "- GitHub estimates unique cloners and visitors per repository over its rolling 14-day window. That window can include today. The same person may appear in several projects, so there is no combined unique count.",
-              "- Stars and forks are current totals. New projects enter the calendar after their first complete UTC day.", "",
+    lines += ["- Stars and forks are current totals. New projects enter the calendar after their first complete UTC day.", "",
               "[GitHub traffic documentation](https://docs.github.com/en/rest/metrics/traffic) · "
               f"[Back to my profile](https://github.com/{owner})", ""]
     save(out / "README.md", "\n".join(lines))

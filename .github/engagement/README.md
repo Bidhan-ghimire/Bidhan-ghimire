@@ -4,6 +4,8 @@
 
 The workflow runs at 07:37 UTC. It reads public project metadata, clones and views, then writes the generated images and daily counts to the `engagement` branch of this profile repository. The project READMEs contain ordinary Markdown links. Daily updates leave those READMEs alone.
 
+The dashboard header, project rows and clone and view badges sum all saved UTC days. Each project starts on its first recorded day. The heatmap shows the last 14 complete days of clones. Unique cloners and visitors use GitHub's separate 14-day report and appear in an expandable table.
+
 ## Access
 
 1. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories in [projects.json](projects.json). Under **Only select repositories**, choose the listed projects. Set **Administration** to **Read-only**. GitHub includes access to repository metadata automatically.

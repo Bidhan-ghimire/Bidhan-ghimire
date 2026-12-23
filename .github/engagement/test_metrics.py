@@ -2,12 +2,12 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from xml.etree import ElementTree
 
 import metrics
-from render import publish
+from render import publish, summarize
 
 TODAY = date(2026, 12, 22)
 CONFIG = json.loads((metrics.HERE / "projects.json").read_text(encoding="utf-8"))
@@ -85,6 +85,49 @@ class TrafficTests(unittest.TestCase):
             publish(out, {BREED: CONFIG[BREED]}, {BREED: item}, TODAY, metrics.OWNER, [])
             self.assertIn("≥10", (out / BREED / "clones.svg").read_text(encoding="utf-8"))
             self.assertIn("≥10", (out / "overview.svg").read_text(encoding="utf-8"))
+
+    def test_old_activity_survives_heatmap_rollover_and_drives_rank(self):
+        other = "poultry-video-ssl"
+        projects = {name: CONFIG[name] for name in (BREED, other)}
+        days = {str(TODAY - timedelta(days=i)): [0, 0] for i in range(14)}
+        days["2026-12-07"] = [55, 6]  # Before the heatmap.
+        days["2026-12-08"] = [1, 2]  # Leaves the heatmap tomorrow.
+        data = {BREED: dict(BASE["projects"][BREED], days=days), other: BASE["projects"][other].copy()}
+        data[other]["days"] = {str(date(2026, 12, d)): [2, 1] for d in range(17, 22)}
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            for today in (TODAY, TODAY + timedelta(days=1)):
+                if today > TODAY:
+                    for item in data.values():
+                        item["days"][str(TODAY)] = [0, 0]
+                publish(out, projects, data, today, metrics.OWNER, [])
+                svg = ElementTree.parse(out / "overview.svg").getroot()
+                self.assertIn("66 clones and 13 views", svg.get("aria-label"))
+                labels = [e.text for e in svg.iter() if e.tag.endswith("}text")]
+                self.assertIn("Since Dec 7, 2026", labels)
+                self.assertIn("Daily clones · last 14 days", labels)
+                self.assertIn("Running totals", labels)
+                i = labels.index(projects[BREED]["title"])
+                self.assertEqual(["56", "8", projects[other]["title"]], labels[i+1:i+4])
+                # Only the one-clone cell rolls off the left of the calendar.
+                window = [today - timedelta(days=i) for i in range(14, 0, -1)]
+                row = summarize(BREED, projects[BREED], data[BREED], window, [])
+                self.assertEqual([int(today == TODAY)] + [0] * 13, row["cells"])
+                doc = (out / "README.md").read_text(encoding="utf-8")
+                self.assertIn("| Dec 7, 2026 | 56 | 8 |", doc)
+                self.assertIn("| Dec 17, 2026 | 10 | 5 |", doc)
+                self.assertIn("Unique cloners and visitors over 14 days", doc)
+
+    def test_gap_older_than_heatmap_still_marks_all_totals_as_lower_bounds(self):
+        item = BASE["projects"][BREED].copy()
+        item["days"] = {**item["days"], "2026-12-06": [2, 3]}  # Missing Dec 7.
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            publish(out, {BREED: CONFIG[BREED]}, {BREED: item}, TODAY, metrics.OWNER, [])
+            svg = (out / "overview.svg").read_text(encoding="utf-8")
+            self.assertIn("≥12 clones and ≥3 views", svg)
+            self.assertIn(">≥12</text>", svg)
+            self.assertIn("| Dec 6, 2026 | ≥12 | ≥3 |", (out / "README.md").read_text(encoding="utf-8"))
 
     def test_original_snapshot_and_all_svg_files(self):
         metrics.check_config(CONFIG)
