@@ -6,7 +6,9 @@
 
 Add a public 👍 reaction to the linked project comment if you used this research. The badge counts distinct accounts and updates daily.
 
-From Dec 9, 2026 through Dec 22, 2026 UTC, GitHub recorded **56 clones** and **13 views**.
+**Refresh delayed.** The last successful report is shown below.
+
+From Dec 9, 2026 through Dec 23, 2026 UTC, GitHub recorded **≥56 clones** and **≥13 views**.
 
 GitHub’s 14-day report ending 2026-12-22 UTC shows **40 unique cloners** and **3 unique visitors**.
 
@@ -16,6 +18,7 @@ GitHub’s 14-day report ending 2026-12-22 UTC shows **40 unique cloners** and *
 
 | Day (UTC) | Clones | Views |
 | --- | ---: | ---: |
+| 2026-12-23 | — | — |
 | 2026-12-22 | 18 | 5 |
 | 2026-12-21 | 1 | 0 |
 | 2026-12-20 | 0 | 0 |
@@ -29,6 +32,5 @@ GitHub’s 14-day report ending 2026-12-22 UTC shows **40 unique cloners** and *
 | 2026-12-12 | 1 | 0 |
 | 2026-12-11 | 0 | 0 |
 | 2026-12-10 | 7 | 3 |
-| 2026-12-09 | 26 | 2 |
 
 A dash marks an unreported day. The ≥ sign marks a lower bound. Clones can include automation and repeat activity. GitHub counts views across the whole repository.
